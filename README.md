@@ -1,6 +1,6 @@
 # EduSphere (Streamlit edition)
 
-A single-app Streamlit port of [EduSphere](https://github.com/shobhit75/EduSphere), based on `main` at `f6b1d2d`.
+A single-app Streamlit port of [EduSphere](https://github.com/shobhit75/EduSphere), based on `main` at `611fb9c`.
 No login: pick a person in the sidebar.
 
 ## Run
