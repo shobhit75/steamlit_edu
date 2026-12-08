@@ -1,6 +1,6 @@
 # EduSphere (Streamlit edition)
 
-A single-app Streamlit port of [EduSphere](https://github.com/shobhit75/EduSphere), based on `main` at `c006854`.
+A single-app Streamlit port of [EduSphere](https://github.com/shobhit75/EduSphere), based on `main` at `f6b1d2d`.
 No login: pick a person in the sidebar.
 
 ## Run
@@ -18,10 +18,10 @@ At https://share.streamlit.io create an app from this repository, branch `main`,
 |---|---|
 | Demo Learner (or one you add) | Enroll, study, take assessments, get certificates |
 | Demo Instructor | Create and publish courses, author and version assessments |
-| Demo Assessor | Grade assignments on the sample course |
+| Demo Assessor | Grade assignments on the sample course and the Demo Instructor's courses |
 | Demo Administrator | Manage and grade every course |
 
-As in the original, there is no screen for assigning assessors, so grade new courses as the administrator.
+There is no screen for assigning assessors. Grade courses created by anyone else as the administrator.
 
 ## Differences from the original
 

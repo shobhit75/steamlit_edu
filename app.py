@@ -41,16 +41,55 @@ def flash():
 
 
 # ---------- public ----------
+# (title, page, demo person who can use it, detail)
+JOURNEY = [
+    ("Create and publish a course", "studio", 2, "As the instructor, create a course, add lessons, and publish."),
+    ("Discover and enroll", "catalog", None, "Browse published courses and enroll."),
+    ("Learn and record progress", "learning", 1, "Open an enrolled course and its course room."),
+    ("Attempt and submit work", "learning", 1, "Choose an enrolled course, then start a published assessment."),
+    ("Grade and give feedback", "grading", 3, "As an assigned assessor, pick a submission from the review queue."),
+    ("Verify certificate eligibility", "learning", 1, "Check completion requirements and issue a certificate when eligible."),
+]
+MODULES = [
+    ("Course studio", "Build courses from topics, lessons, prerequisites, and versioned assessments.",
+     "Instructors and authors", "Available"),
+    ("Learning space", "Discover courses, enroll, study lessons, and keep a reliable progress record.",
+     "Learners", "Available"),
+    ("Assessment desk", "Take quizzes, submit assignments, review feedback, and track results.",
+     "Learners and assessors", "Available"),
+    ("Learning insights", "Understand completion, cohort performance, and transparent at-risk signals.",
+     "Instructors and administrators", "In progress"),
+]
+NEEDS = {"studio": {"instructor", "course_author", "administrator"}, "learning": {"learner"},
+         "grading": {"assessor", "administrator"}}
+
+
 def home():
-    st.title("Make every step of learning count.")
-    st.write("From the first lesson to the final assessment: a clear record of learning, feedback and achievement.")
-    steps = ["Create and publish a course", "Discover and enroll", "Learn and record progress",
-             "Attempt and submit work", "Grade and give feedback", "Verify certificate eligibility"]
-    for column, (i, step) in zip(st.columns(3) * 2, enumerate(steps, 1)):
+    st.caption("A learning platform that follows the whole journey")
+    st.title("Make every step of learning *count.*")
+    st.write("Move from course creation to enrollment, learning, assessment, feedback, and certificate "
+             "verification through connected, saved workflows.")
+    st.header("From course creation to achievement.")
+    st.write("Choose a step. If your current person cannot do it, the matching demo person is selected for you.")
+    for row in (JOURNEY[:3], JOURNEY[3:]):
+        for column, step in zip(st.columns(3), row):
+            title, page, person, detail = step
+            number = JOURNEY.index(step) + 1
+            with column.container(border=True):
+                st.caption(f"{number:02d}")
+                st.markdown(f"**{title}**")
+                st.write(detail)
+                if st.button("Open workflow ↗", key=f"step-{number}"):
+                    if person and not svc.roles(state.user_id) & NEEDS[page]:
+                        state.pick_user = person
+                    state.goto = page
+                    st.rerun()
+    st.header("Purpose-built spaces for every role.")
+    for column, (title, description, audience, status) in zip(st.columns(4), MODULES):
         with column.container(border=True):
-            st.caption(f"{i:02d}")
-            st.markdown(f"**{step}**")
-    st.info("Pick who you are in the sidebar. The menu shows the pages for that role.")
+            st.markdown(f"**{title}**")
+            st.write(description)
+            st.caption(f"{audience} · {status}")
 
 
 def catalog():
@@ -411,13 +450,18 @@ with st.sidebar:
     st.caption("Open demo, no login. Everyone shares the same data. Do not enter real personal details.")
 
 mine = svc.roles(state.user_id)
-pages = {"EduSphere": [st.Page(home, title="Home", default=True), st.Page(catalog, title="Course catalog", url_path="catalog"),
-                       st.Page(verify, title="Verify certificate", url_path="verify")]}
+PAGES = {name: st.Page(func, title=title, url_path=name) for name, func, title in (
+    ("catalog", catalog, "Course catalog"), ("verify", verify, "Verify certificate"),
+    ("learning", my_learning, "My learning"), ("studio", studio, "Course studio"),
+    ("assessments", authoring, "Assessments"), ("grading", grading, "Grading"))}
+pages = {"EduSphere": [st.Page(home, title="Home", default=True), PAGES["catalog"], PAGES["verify"]]}
 if "learner" in mine:
-    pages["Learn"] = [st.Page(my_learning, title="My learning", url_path="learning")]
-if mine & {"instructor", "course_author", "administrator"}:
-    pages["Teach"] = [st.Page(studio, title="Course studio", url_path="studio"),
-                      st.Page(authoring, title="Assessments", url_path="assessments")]
-if mine & {"assessor", "administrator"}:
-    pages["Assess"] = [st.Page(grading, title="Grading", url_path="grading")]
-st.navigation(pages).run()
+    pages["Learn"] = [PAGES["learning"]]
+if mine & NEEDS["studio"]:
+    pages["Teach"] = [PAGES["studio"], PAGES["assessments"]]
+if mine & NEEDS["grading"]:
+    pages["Assess"] = [PAGES["grading"]]
+current = st.navigation(pages)
+if goto := state.pop("goto", None):
+    st.switch_page(PAGES[goto])
+current.run()

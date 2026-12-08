@@ -85,6 +85,15 @@ def test_published_versions_do_not_change():
         svc.start_attempt(LEARNER, 1, 1)  # superseded version
 
 
+def test_demo_assessor_gets_new_instructor_courses():
+    course = svc.create_course(INSTRUCTOR, "New", "")
+    svc.add_topic(INSTRUCTOR, course, "T", "")
+    topic = query("SELECT MAX(id) AS id FROM topics")[0]["id"]
+    svc.add_lesson(INSTRUCTOR, course, topic, "L", "", "text", "body", "", 0)
+    svc.publish_course(INSTRUCTOR, course)
+    assert svc.can_assess(ASSESSOR, course)
+
+
 def test_ui_loads():
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception

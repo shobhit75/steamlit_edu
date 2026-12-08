@@ -145,6 +145,10 @@ def publish_course(user_id, course_id):
         conn.execute("UPDATE course_versions SET status = 'published', published_at = datetime('now') WHERE id = ?",
                      (version_id,))
         conn.execute("UPDATE courses SET visibility = 'public' WHERE id = ?", (course_id,))
+        # Upstream's demo setup assigns the demo assessor to the demo instructor's courses.
+        conn.execute("""INSERT OR IGNORE INTO course_members SELECT c.id, a.id, 'assessor'
+            FROM courses c JOIN users i ON i.id = c.owner_id AND i.email = 'instructor@edusphere.local'
+            JOIN users a ON a.email = 'assessor@edusphere.local' WHERE c.id = ?""", (course_id,))
 
 
 # ---------- learning ----------
